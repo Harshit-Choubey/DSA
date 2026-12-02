@@ -1,0 +1,56 @@
+
+class Solution {
+    vector<int> parent, sz;
+
+    int find(int x) {
+        if (parent[x] == x) return x;
+        return parent[x] = find(parent[x]);
+    }
+
+    void unite(int a, int b) {
+        a = find(a);
+        b = find(b);
+
+        if (a == b) return;
+
+        if (sz[a] < sz[b]) swap(a, b);
+
+        parent[b] = a;
+        sz[a] += sz[b];
+    }
+
+public:
+    string smallestStringWithSwaps(string s, vector<vector<int>>& pairs) {
+        int n = s.size();
+
+        parent.resize(n);
+        sz.assign(n, 1);
+
+        for (int i = 0; i < n; i++)
+            parent[i] = i;
+
+        for (int i = 0; i < pairs.size(); i++)
+            unite(pairs[i][0], pairs[i][1]);
+
+        vector<vector<int>> groups(n);
+
+        for (int i = 0; i < n; i++)
+            groups[find(i)].push_back(i);
+
+        for (int i = 0; i < n; i++) {
+            if (groups[i].empty()) continue;
+
+            string temp = "";
+
+            for (int j = 0; j < groups[i].size(); j++)
+                temp += s[groups[i][j]];
+
+            sort(temp.begin(), temp.end());
+
+            for (int j = 0; j < groups[i].size(); j++)
+                s[groups[i][j]] = temp[j];
+        }
+
+        return s;
+    }
+};
